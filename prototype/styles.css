@@ -80,3 +80,7 @@ label.field textarea { min-height: 72px; resize: vertical; }
   min-height: 64px;
   font-size: 1.05rem;
 }
+
+.demo-role-switch { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 16px; }
+.demo-role-switch span { font-weight: bold; }
+.demo-role-switch button[aria-pressed="true"] { background: #126a70; border-color: #126a70; color: white; }

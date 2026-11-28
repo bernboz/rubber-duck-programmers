@@ -39,7 +39,10 @@
           data = example();
       }
  
-        let role = sessionStorage.getItem('carenest-role');
+        const demoRole = new URLSearchParams(window.location.search).get('demo');
+        const demoMode = demoRole === 'caregiver' || demoRole === 'user';
+        let role = demoMode ? demoRole : sessionStorage.getItem('carenest-role');
+        if (demoMode) sessionStorage.setItem('carenest-role', role);
         let checking = null;
         let helping = null;
         let editing = null;
@@ -158,7 +161,12 @@
 	      return;
 	    }
             document.getElementById('reset').hidden = role !== 'caregiver';
-	    const logout = `<div class="actions">${button('Log out', 'logout')}</div>`;
+	    const roleSwitch = demoMode ? `<div class="demo-role-switch" role="group" aria-label="Demo role">
+              <span>Demo:</span>
+              <button type="button" class="btn small-btn" data-action="demo-caregiver" aria-pressed="${role === 'caregiver'}">Caregiver</button>
+              <button type="button" class="btn small-btn" data-action="demo-user" aria-pressed="${role === 'user'}">User</button>
+            </div>` : '';
+            const logout = `${roleSwitch}<div class="actions">${button('Log out', 'logout')}</div>`;
 	    const demo = `<div class="actions">
                 <span class="muted">Demo time: ${escapeHTML(now().toLocaleString())}</span>
                 ${button('+1 hour', 'skip-hour', '', 'small-btn')}
@@ -437,6 +445,19 @@
         const med = byId(id);
         message = '';
 	
+        if (demoMode && (a === 'demo-caregiver' || a === 'demo-user')) {
+          if (checking) abandon();
+          role = a === 'demo-caregiver' ? 'caregiver' : 'user';
+          checking = null;
+          helping = null;
+          editing = null;
+          sessionStorage.setItem('carenest-role', role);
+          const url = new URL(window.location.href);
+          url.searchParams.set('demo', role);
+          window.history.replaceState(null, '', url);
+          render();
+          return;
+        }
 	if (a === 'logout') {
 	  abandon();
 	  role = null;
